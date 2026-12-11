@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers';
+import { nombreDeLaMarca } from './marca-activa';
 
 const CDP_URL = process.env.CDP_URL ?? 'http://localhost:4003';
 const CHAT_URL = process.env.CHAT_URL ?? 'http://localhost:4004';
@@ -59,15 +60,8 @@ export async function getMe(): Promise<Me | null> {
 }
 
 export async function activeBrandName(): Promise<string> {
-  const me = await getMe();
-  const auth = await token();
-  if (!me || !auth) return '';
-  try {
-    const payload = JSON.parse(Buffer.from(auth.split('.')[1] ?? '', 'base64url').toString('utf8'));
-    return me.brands.find((b) => b.brandId === payload.brandId)?.brandName ?? me.brands[0]?.brandName ?? '';
-  } catch {
-    return me.brands[0]?.brandName ?? '';
-  }
+  if (!(await token())) return '';
+  return nombreDeLaMarca(() => call<{ name?: unknown }>(IDENTITY_URL, '/brand'));
 }
 
 // -------------------------------------------------------------------- tipos
